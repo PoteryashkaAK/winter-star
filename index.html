@@ -1,0 +1,112 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Новогодний секрет ✦</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 48% 110%,#e6a996,#63649c 33%,#203863 62%,#070e26 94%);color:#fff9eb;display:grid;place-items:center;min-height:100svh;text-align:center;font:17px/1.55 system-ui}
+canvas{position:fixed;inset:0;pointer-events:none}
+main{position:relative;padding:36px 20px 14svh;width:min(100%,500px)}
+section{animation:appear 1s both}
+small{font:11px system-ui;letter-spacing:3px;color:#ffdfa5;text-transform:uppercase}
+h1{font:normal clamp(36px,8vw,50px)/1.12 Georgia;margin:20px 0}
+em{color:#ffe2aa;font-size:1.22em}
+button{cursor:pointer;color:#112341;background:linear-gradient(110deg,#fff4d8,#ffd798);border:0;border-radius:40px;padding:16px 29px;font:600 16px system-ui;box-shadow:0 4px 35px #ffcf773d}
+button:hover{filter:brightness(1.1)}
+#star{display:block;background:none;box-shadow:none;margin:14px auto;padding:0;animation:pulse 3s ease-in-out infinite alternate}
+svg{display:block;width:min(49vw,25svh,208px);overflow:visible;filter:drop-shadow(0 0 16px #ffbc58)}
+article{color:#233353;background:#fff6e5;border:4px double #c79c64;padding:24px clamp(16px,5vw,32px);border-radius:12px;text-align:left;font:19px/1.48 Georgia;box-shadow:0 15px 55px #07133266}
+article h1{text-align:center;font-size:30px;margin:0}
+article button{display:block;margin:auto;background:none;box-shadow:none;color:#745123;font-size:14px;padding:8px}
+@keyframes pulse{to{transform:scale(1.08);filter:drop-shadow(0 0 18px #ffc16f99)}}
+@keyframes appear{from{opacity:0;transform:translateY(15px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+form input,form button{display:block;width:min(100%,280px);margin:14px auto}
+input{background:#091730aa;color:white;font:20px Georgia;text-align:center;border:1px solid #ffdf99aa;border-radius:40px;padding:14px}
+input::placeholder{color:#ccd4ed}
+form h1{font-size:clamp(30px,8vw,43px);text-wrap:balance}
+form b{font:68px Georgia;color:#ffe7ad;text-shadow:0 0 30px #ffc160}
+#hint{min-height:26px;font-size:15px}
+</style>
+<canvas aria-hidden="true"></canvas>
+<main aria-live="polite">
+<form autocomplete="off">
+<b aria-hidden="true">✧</b>
+<h1>Это звёздное небо создано для <em>одного человека…</em></h1>
+<label for="guest">Введи своё имя, чтобы продолжить</label>
+<input id="guest" placeholder="Твоё имя" required maxlength="40" enterkeyhint="go">
+<button>Открыть небо　✦</button>
+<div id="hint" role="alert"></div></form>
+<section hidden><small>✧　31 декабря　✧</small>
+<h1>С Новым годом,<br><em>Милана!</em></h1>
+<button id="star" aria-label="Загадать желание"><svg viewBox="0 0 200 200">
+<circle cx="100" cy="100" r="89" fill="none" stroke="#ffdf9966" stroke-dasharray="1 5"/>
+<g fill="#ffdf96"><path d="M100 4L114 76 151 49 124 86 190 100 124 114 151 151 114 124 100 196 86 124 49 151 76 114 10 100 76 86 49 49 86 76Z"/>
+<path fill="#fffce6" d="M100 4L100 100 114 76ZM190 100H100L124 86ZM100 196V100L86 124ZM10 100H100L76 114ZM100 61L109 91 139 100 109 109 100 139 91 109 61 100 91 91Z"/>
+<circle cx="27" cy="49" r="3"/><circle cx="173" cy="151" r="3"/></g></svg></button>
+<p>Загадай желание про себя<br>и коснись звезды</p></section>
+<section hidden><small>✦　Для Миланы　✦</small><h1>Пусть сбудется!</h1><p>А у меня для тебя есть письмо.</p><br><button>Открыть письмо　✧</button></section>
+<section hidden><article><h1>Милана, с Новым годом!</h1>
+<p>Мы с тобой знакомы совсем недавно, а я уже привык улыбаться, когда вижу твоё сообщение. Рад, что мы успели познакомиться ещё в этом году ☺</p>
+<p>Пусть в новом году у тебя будет много хороших новостей, спонтанных идей и вечеров, когда от смеха уже сложно печатать.</p>
+<p>Не знаю, что ты загадала, когда коснулась звезды, но очень хочу, чтобы это сбылось. А звезду можешь оставить себе на случай, если придумаешь ещё одно желание.</p>
+<p style="text-align:right;font-style:italic">Максим ✦</p>
+<button>✧　Загадать ещё одно желание</button></article></section>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),random=Math.random,
+stars=Array.from({length:500},()=>[random(),random(),random()]),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+let w,h,start=-9999,forest=document.createElement('canvas')
+function resize(){
+ w=innerWidth;h=innerHeight;canvas.width=forest.width=w*2;canvas.height=forest.height=h*2
+ canvas.style.width=w+'px';canvas.style.height=h+'px';c.scale(2,2)
+ const f=forest.getContext('2d');f.scale(2,2)
+ for(let layer=0;layer<3;layer++){
+ f.fillStyle=['#343e68','#19294b','#091630'][layer]
+ for(let x=-10;x<w+30;x+=4+random()*10){
+ const size=(.05+.2*Math.pow(Math.abs(2*x/w-1),4))*h*(.4+random()*.7),y=h*(.93+.033*layer)+12*Math.sin(x/98+layer)
+ f.fillRect(x-8,y,22,h)
+ for(let j=0;j<8;j++){
+ let b=y-size+j*size*.11,r=size*(.045+j*.018)
+ f.beginPath();f.moveTo(x,b);f.lineTo(x-r,b+size*.29);f.lineTo(x+r,b+size*.29);f.fill()
+ }
+ }}
+ if(still)draw(0)
+}
+function draw(t){
+ c.clearRect(0,0,w,h)
+ for(let [a,b,s] of stars){
+ c.globalAlpha=.6+.35*Math.sin(t*.001+77*a)
+ c.fillStyle=s>.9?'#ffe2ab':'white'
+ let x=w*a,y=h*(s<.15&&!still?(b+t*.00003)%1:b)
+ c.beginPath();c.arc(x,y,s<.15?1.45:s*1.25,0,7);c.fill()
+ if(s>.975){c.fillRect(x-4,y-.4,8,.8);c.fillRect(x-.4,y-5,.8,10)}
+ }
+ c.globalAlpha=1
+ let p=(t-start)/1100
+ if(p>=0&&p<1){
+ let x=w*(1.2-1.6*p),y=h*(.02+.42*p),g=c.createLinearGradient(x,y,x+180,y-70)
+ g.addColorStop(0,'#fff2bd');g.addColorStop(1,'transparent');c.strokeStyle=g;c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x+180,y-70);c.stroke()
+ }
+ c.drawImage(forest,0,0,w,h)
+ if(!still)requestAnimationFrame(draw)
+}
+onresize=resize;resize();if(!still)requestAnimationFrame(draw)
+let pages=document.querySelectorAll('section')
+const gate=document.querySelector('form'),field=document.querySelector('#guest'),hint=document.querySelector('#hint')
+field.oninput=()=>hint.textContent=''
+gate.onsubmit=event=>{
+ event.preventDefault()
+ if(!['милана','milana'].includes(field.value.trim().toLowerCase())){
+  hint.textContent='Попробуй ещё раз. Напиши полное имя.'
+  field.select()
+  return
+ }
+ gate.hidden=true
+ pages[0].hidden=false
+ document.querySelector('#star').focus()
+ scrollTo(0,0)
+}
+document.querySelectorAll('section button').forEach((button,i)=>button.onclick=()=>{
+ if(!i)start=performance.now()
+ pages[i].hidden=true;let next=pages[(i+1)%3];next.hidden=false;next.querySelector('button').focus({preventScroll:true});scrollTo(0,0)
+})
+</script></html>
