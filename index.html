@@ -25,6 +25,17 @@ input::placeholder{color:#ccd4ed}
 form h1{font-size:clamp(30px,8vw,43px);text-wrap:balance}
 form b{font:68px Georgia;color:#ffe7ad;text-shadow:0 0 30px #ffc160}
 #hint{min-height:26px;font-size:15px}
+
+#discover{background:#192d50;color:#ffdfa5;padding:14px 22px;font-size:16px}
+#sky h1{font-size:34px;margin:10px auto}
+#map{position:relative;width:min(100%,380px);aspect-ratio:2;margin:16px auto}
+#map svg{width:100%;filter:none}
+#map button{position:absolute;transform:translate(-50%,-50%);background:#142c51;border:1px solid #a7c6ef88;width:48px;height:48px;padding:0;font:30px Georgia;color:white;box-shadow:0 0 22px #a6dfff55}
+#map .lit{color:#ffdf94;border-color:#ffdc93;text-shadow:0 0 12px gold;box-shadow:0 0 25px #ffcc7780}
+#map [aria-current=true]{background:#ffe1a4;color:#142c51}
+#note{padding:18px;background:#091732c9;border:1px solid #afcfff55;border-radius:18px;font:19px/1.45 Georgia;min-height:120px;display:grid;align-items:center}
+#again{background:#142744;color:white;box-shadow:none;margin-top:16px}
+#finish{background:#ffe7bb;color:#142744;border-radius:14px;padding:14px;margin-top:12px;animation:appear 1s}
 </style>
 <canvas aria-hidden="true"></canvas>
 <main aria-live="polite">
@@ -49,7 +60,18 @@ form b{font:68px Georgia;color:#ffe7ad;text-shadow:0 0 30px #ffc160}
 <p>Желаю тебе в новом году побольше таких дней, когда перед сном хочется улыбнуться и подумать: «Как же здорово всё сегодня сложилось!»</p>
 <p>Не знаю, что ты загадала, когда коснулась звезды, но очень хочу, чтобы это сбылось. А звезду можешь оставить себе на случай, если придумаешь ещё одно желание.</p>
 <p style="text-align:right;font-style:italic">Максим ✦</p>
-<button>✧　Загадать ещё одно желание</button></article></section>
+<button id="discover">Открыть созвездие ✦</button><button>✧　Загадать ещё одно желание</button></article></section>
+
+<section hidden id="sky">
+<small id="count">Открыто 0 из 5</small>
+<h1 tabindex="-1">Твоё созвездие</h1>
+<div id="map">
+<svg viewBox="0 0 200 100" aria-hidden="true"><polyline points="18,78 52,20 100,66 148,20 182,78" stroke="#ffdfa5" stroke-dasharray="2 3" fill="none"/></svg>
+</div>
+<div id="note">Коснись любой звезды. В каждой я спрятал для тебя пожелание.</div>
+<div hidden id="finish">Милана, видишь букву «М»? С неё начинается твоё имя. И моё тоже. Так что, если захочешь, можешь считать это созвездие нашим ✦</div>
+<button id="again">Вернуться к письму</button>
+</section>
 </main>
 <script>
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),random=Math.random,
@@ -105,8 +127,43 @@ gate.onsubmit=event=>{
  document.querySelector('#star').focus()
  scrollTo(0,0)
 }
-document.querySelectorAll('section button').forEach((button,i)=>button.onclick=()=>{
- if(!i)start=performance.now()
- pages[i].hidden=true;let next=pages[(i+1)%3];next.hidden=false;next.querySelector('button').focus({preventScroll:true});scrollTo(0,0)
+function showPage(index){
+ pages.forEach((p,i)=>p.hidden=i!==index)
+ pages[index].querySelector('h1').setAttribute('tabindex','-1')
+ pages[index].querySelector('h1').focus({preventScroll:true})
+ scrollTo(0,0)
+}
+document.querySelector('#star').onclick=()=>{start=performance.now();showPage(1)}
+pages[1].querySelector('button').onclick=()=>showPage(2)
+document.querySelector('#discover').onclick=()=>showPage(3)
+document.querySelector('article button:last-child').onclick=()=>showPage(0)
+document.querySelector('#again').onclick=()=>showPage(2)
+const wishes=[
+ [18,78,'Пусть однажды утром ты откроешь шторы, а за окном будет столько снега, что захочется снова стать ребёнком.'],
+ [52,20,'Желаю тебе найти песню, которую захочется слушать на повторе всю зиму. Если найдёшь, скинь и мне ☺'],
+ [100,66,'Пусть в этом году у тебя получится то, о чём ты пока говоришь «когда-нибудь».'],
+ [148,20,'Пусть рядом будут люди, которым можно отправить семь голосовых подряд и услышать в ответ «Ну и что там дальше?»'],
+ [182,78,'Желаю тебе побольше вечеров, когда все дела уже сделаны, чай ещё горячий, а завтра можно спать сколько угодно.']
+]
+const opened=new Set(),map=document.querySelector('#map')
+wishes.forEach(([x,y,text],i)=>{
+ const b=document.createElement('button')
+ b.style.left=x/2+'%';b.style.top=y+'%'
+ b.textContent='✧';b.setAttribute('aria-label','Звезда '+(i+1))
+ b.onclick=()=>{
+  opened.add(i)
+  map.querySelectorAll('button').forEach(el=>el.removeAttribute('aria-current'))
+  b.setAttribute('aria-current','true')
+  b.classList.add('lit');b.textContent='✦'
+  b.setAttribute('aria-label','Звезда '+(i+1)+', открыта')
+  document.querySelector('#note').textContent=text
+  document.querySelector('#count').textContent='Открыто '+opened.size+' из 5'
+  if(opened.size===5 && document.querySelector('#finish').hidden){
+   document.querySelector('#finish').hidden=false
+   map.querySelector('polyline').removeAttribute('stroke-dasharray')
+   start=performance.now()
+  }
+ }
+ map.append(b)
 })
 </script></html>
